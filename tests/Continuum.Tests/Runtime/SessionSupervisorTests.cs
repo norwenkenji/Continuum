@@ -150,7 +150,7 @@ public class SessionSupervisorTests
     }
 
     [Fact]
-    public async Task Sleep_events_skipped_without_active_session()
+    public Task Sleep_events_skipped_without_active_session()
     {
         var (supervisor, runtime, repo, _, _) = Create();
         Assert.Equal(0, runtime.CurrentSessionId);
@@ -158,5 +158,6 @@ public class SessionSupervisorTests
         supervisor.HandlePowerMode(Microsoft.Win32.PowerModes.Suspend);
 
         Assert.Empty(repo.Events);
+        return Task.CompletedTask;
     }
 }

@@ -15,6 +15,9 @@
 | `docs/specs/data-sources.md` | Нормативная спецификация источников данных: способ получения и ограничения каждого |
 | `docs/ТЗ.docx` | Техническое задание (ГОСТ 19.201): общие сведения, требования, этапы, ограничения |
 | `docs/ПЗ.docx` | Пояснительная записка: анализ, проектирование, реализация, найденные дефекты, тесты, замеры |
+| `docs/Доклад.docx` | Доклад на защиту: текст выступления на 7 минут с хронометражом и сценарием демонстрации |
+| `docs/Материалы-к-защите.md` | Ответы на вероятные вопросы, сценарий демо, план Б, чек-лист |
+| `docs/Презентация.pptx` | Слайды (10) PowerPoint, широкоэкранные 16:9 |
 
 При расхождении приоритет: `readme.md` → `docs/specs/*`.
 
@@ -95,7 +98,7 @@ Collectors → Privacy pipeline → Context Engine → Session / Timeline / Snap
 Стек MVP:
 
 ```text
-Windows + .NET 10 (net10.0-windows) + WPF + SQLite (Entity Framework Core)
+Windows + .NET 8 (net8.0-windows) + WPF + SQLite (Entity Framework Core)
 ```
 
 ---
@@ -124,12 +127,12 @@ Windows + .NET 10 (net10.0-windows) + WPF + SQLite (Entity Framework Core)
 
 Два проекта. Разделение - не косметика: один csproj делает правило «Core не знает про UI» комментарием, а не проверяемым ограничением.
 
-> Структура из трёх проектов создана на шаге 0: `src/Continuum.Core` (`net10.0`), `src/Continuum.App` (`net10.0-windows`, на выходе `Continuum.exe`), `tests/Continuum.Tests`. Решение - классический `Continuum.sln` (не `.slnx`, чтобы открывался любым VS и SDK).
+> Структура из трёх проектов создана на шаге 0: `src/Continuum.Core` (`net8.0`), `src/Continuum.App` (`net8.0-windows`, на выходе `Continuum.exe`), `tests/Continuum.Tests`. Решение - классический `Continuum.sln` (не `.slnx`, чтобы открывался любым VS и SDK).
 
 ```text
 Continuum.sln
 │
-├── src/Continuum.Core      (net10.0 - переносимое ядро, без WinAPI и без WPF)
+├── src/Continuum.Core      (net8.0 - переносимое ядро, без WinAPI и без WPF)
 │   ├── Domain            Context, Session, Snapshot, Activity, Event,
 │   │                     Application, Project, RestorePlan, RestoreStep
 │   ├── Interfaces        IContextCollector, IAdapter, IRestoreStrategy,
@@ -137,7 +140,7 @@ Continuum.sln
 │   └── Engines           ContextEngine, SessionEngine, TimelineEngine,
 │                         SnapshotEngine, StoppedEngine, RestoreEngine
 │
-├── src/Continuum.App       (net10.0-windows - оболочка и инфраструктура)
+├── src/Continuum.App       (net8.0-windows - оболочка и инфраструктура)
 │   ├── Application       ContextService, SessionService, TimelineService,
 │   │                     SnapshotService, RestoreService, ProjectService,
 │   │                     SettingsService, DemoService
@@ -153,7 +156,7 @@ Continuum.sln
 │   └── Presentation      MainWindow, TimelineWindow, StoppedWindow,
 │                         SettingsWindow, FirstRunDialog, TrayIcon
 │
-└── tests/Continuum.Tests   (net10.0-windows, xunit - включая архитектурный тест,
+└── tests/Continuum.Tests   (net8.0-windows, xunit - включая архитектурный тест,
                              что Core не ссылается на Windows-стеки)
 ```
 
@@ -460,7 +463,7 @@ CRASH-RECOVERY (при старте)
 
 | # | Шаг | Критерий готовности |
 | --- | --- | --- |
-| 0 | **Разделение проектов.** `Continuum.Core` (`net10.0`) + `Continuum.App` (`net10.0-windows`), DI-хост, пути `%LOCALAPPDATA%`, `IClock` | Core собирается без `-windows`; из Core недоступны типы WPF и WinAPI |
+| 0 | **Разделение проектов.** `Continuum.Core` (`net8.0`) + `Continuum.App` (`net8.0-windows`), DI-хост, пути `%LOCALAPPDATA%`, `IClock` | Core собирается без `-windows`; из Core недоступны типы WPF и WinAPI |
 | 1 | **Domain + SQLite (EF Core) + privacy-конвейер.** Модели, `DbContext` и миграции EF Core, `IPrivacyFilter`/`ISanitizer` **до первой записи** | БД создаётся миграциями EF Core при первом запуске; ни одна запись не минует конвейер (проверяется тестом) |
 | 2 | **Process/Window collector + tray.** Список процессов, `EnumWindows`, активное окно, заголовки, события-на-изменение | Смена активного окна даёт ровно одно событие; tray работает, окно не мешает |
 | 3 | **Project + Git + file_activity.** Определение git root, `GitClient` (`--no-optional-locks`, `GIT_TERMINAL_PROMPT=0`, таймаут, поиск git.exe), dirty-файлы | Проект определяется по пути файла и по CWD; при отсутствии git - `available = 0`, без исключений |
@@ -529,7 +532,7 @@ DemoProject/
 
 ## Запуск и сборка
 
-Требования для разработки: .NET 10 SDK.
+Требования для разработки: .NET 8 SDK.
 
 ```powershell
 # запуск из исходников
@@ -600,9 +603,9 @@ Core (стабилен) → Adapters растут → Community пишет conti
 
 ## Статус
 
-Сейчас: **дорожная карта MVP выполнена полностью (шаги 0-10)**, слой данных на Entity Framework Core. Решение: `src/Continuum.Core` (`net10.0`, без WinAPI и WPF; проверяется архитектурным тестом), `src/Continuum.App` (`net10.0-windows`, WPF, `Continuum.exe`), `tests/Continuum.Tests` (xunit, 331 тест зелёный).
+Сейчас: **дорожная карта MVP выполнена полностью (шаги 0-10)**, слой данных на Entity Framework Core. Решение: `src/Continuum.Core` (`net8.0`, без WinAPI и WPF; проверяется архитектурным тестом), `src/Continuum.App` (`net8.0-windows`, WPF, `Continuum.exe`), `tests/Continuum.Tests` (xunit, 331 тест зелёный).
 
-Слой данных: `ContinuumDbContext` (EF Core 10, провайдер `Microsoft.EntityFrameworkCore.Sqlite`) - сущности таблиц, конфигурации колонок/индексов/внешних ключей, enum-ы snake_case через конвертеры; схема создаётся и обновляется миграцией EF Core (`Infrastructure/Database/Migrations/..._InitialCreate.cs`, журнал `__EFMigrationsHistory`); `SqliteRepository` переписан на LINQ (ручного SQL в слое данных нет), снапшот и план пишутся одной транзакцией EF. БД, созданные до перехода (схема без журнала миграций), подхватываются бэкфиллом журнала - данные не теряются.
+Слой данных: `ContinuumDbContext` (EF Core 8, провайдер `Microsoft.EntityFrameworkCore.Sqlite`) - сущности таблиц, конфигурации колонок/индексов/внешних ключей, enum-ы snake_case через конвертеры; схема создаётся и обновляется миграцией EF Core (`Infrastructure/Database/Migrations/..._InitialCreate.cs`, журнал `__EFMigrationsHistory`); `SqliteRepository` переписан на LINQ (ручного SQL в слое данных нет), снапшот и план пишутся одной транзакцией EF. БД, созданные до перехода (схема без журнала миграций), подхватываются бэкфиллом журнала - данные не теряются.
 
 Шаг 1 дал: доменные модели; хранилище SQLite в `%LOCALAPPDATA%\Continuum\continuum.db` (изначально `Microsoft.Data.Sqlite` + миграции через `PRAGMA user_version`, сейчас - EF Core с миграциями); `SqliteRepository`; инициализацию БД до показа окна; privacy-конвейер (`ExclusionSet`, `SecretSanitizer`, `PrivacyFilter`).
 
